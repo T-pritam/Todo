@@ -6,8 +6,7 @@
 
 const REQUIRED = [
   "DATABASE_URL",
-  "NEXTAUTH_SECRET",
-  "NEXTAUTH_URL",
+  "JWT_SECRET",
 ] as const;
 
 function read(name: string, fallback?: string): string {
@@ -31,21 +30,17 @@ if (typeof window === "undefined" && !isBuildPhase) {
       );
     }
   }
-  // NextAuth v5 reads AUTH_SECRET; mirror NEXTAUTH_SECRET if not set.
-  if (!process.env.AUTH_SECRET && process.env.NEXTAUTH_SECRET) {
-    process.env.AUTH_SECRET = process.env.NEXTAUTH_SECRET;
-  }
 }
 
 export const env = {
   DATABASE_URL: process.env.DATABASE_URL ?? "",
-  NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ?? "",
-  NEXTAUTH_URL: process.env.NEXTAUTH_URL ?? "http://localhost:3000",
+  JWT_SECRET: process.env.JWT_SECRET ?? "",
+  APP_URL: process.env.APP_URL ?? "http://localhost:3000",
   // Email + TOTP are needed at runtime for those features but not to boot.
   BREVO_API_KEY: process.env.BREVO_API_KEY ?? "",
   EMAIL_FROM: process.env.EMAIL_FROM ?? "",
   EMAIL_TO: process.env.EMAIL_TO ?? "",
-  TOTP_APP_NAME: process.env.TOTP_APP_NAME ?? "Jarvis",
+  TOTP_APP_NAME: process.env.TOTP_APP_NAME ?? "KanbanTodo",
   TZ: process.env.TZ ?? "Asia/Kolkata",
   APP_DOMAIN: process.env.APP_DOMAIN ?? "",
   NODE_ENV: process.env.NODE_ENV ?? "development",

@@ -1,7 +1,7 @@
 import { env } from "@/lib/env";
 
 const BRAND = "#4F46E5";
-const APP_URL = env.NEXTAUTH_URL || "http://localhost:3000";
+const APP_URL = env.APP_URL || "http://localhost:3000";
 
 /** Wrap inner HTML in a responsive, inlined-CSS email shell (Gmail/Outlook safe). */
 export function emailLayout(title: string, inner: string): string {

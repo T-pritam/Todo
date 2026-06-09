@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { ZodError, type ZodSchema } from "zod";
-import { auth } from "@/lib/auth";
+import { cookies } from "next/headers";
+import { verifyJwt } from "@/lib/jwt";
+import { SESSION_COOKIE_NAME, deriveFlags } from "@/lib/auth-shared";
 
 export interface SessionUser {
   id: string;
@@ -12,18 +14,25 @@ export interface SessionUser {
   needsVerify: boolean;
 }
 
-/** Returns the session user if logged in, else null. */
+/** Returns the session user if logged in (password-only is OK), else null. */
 export async function getSessionUser(): Promise<SessionUser | null> {
-  const session = await auth();
-  if (!session?.user?.id) return null;
+  const cookieStore = cookies();
+  const raw = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!raw) return null;
+
+  const payload = await verifyJwt(raw);
+  if (!payload?.uid) return null;
+
+  const flags = deriveFlags(
+    Boolean(payload.totpEnabled),
+    Boolean(payload.totpVerified)
+  );
   return {
-    id: session.user.id,
-    email: session.user.email ?? "",
-    totpEnabled: session.user.totpEnabled,
-    totpVerified: session.user.totpVerified,
-    authenticated: session.user.authenticated,
-    needsSetup: session.user.needsSetup,
-    needsVerify: session.user.needsVerify,
+    id: payload.uid,
+    email: payload.email,
+    totpEnabled: Boolean(payload.totpEnabled),
+    totpVerified: Boolean(payload.totpVerified),
+    ...flags,
   };
 }
 

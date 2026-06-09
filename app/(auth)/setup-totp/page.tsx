@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-context";
 import Image from "next/image";
 import { toast } from "sonner";
 import { Loader2, QrCode } from "lucide-react";

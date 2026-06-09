@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { useSession, signOut } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { Loader2, KeyRound } from "lucide-react";
 import {

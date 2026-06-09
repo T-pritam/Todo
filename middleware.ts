@@ -1,10 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
-import {
-  SESSION_COOKIE_NAME,
-  USE_SECURE_COOKIES,
-  deriveFlags,
-} from "@/lib/auth-shared";
+import { verifyJwt } from "@/lib/jwt";
+import { SESSION_COOKIE_NAME, deriveFlags } from "@/lib/auth-shared";
 
 const AUTH_PAGES = ["/login", "/setup-totp", "/verify-totp"];
 
@@ -16,16 +12,8 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isApi = pathname.startsWith("/api/");
 
-  const secret =
-    process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET ?? "";
-
-  const token = await getToken({
-    req,
-    secret,
-    salt: SESSION_COOKIE_NAME,
-    cookieName: SESSION_COOKIE_NAME,
-    secureCookie: USE_SECURE_COOKIES,
-  });
+  const rawToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const token = rawToken ? await verifyJwt(rawToken) : null;
 
   // ---- Not logged in ----
   if (!token) {

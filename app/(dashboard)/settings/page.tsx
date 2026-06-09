@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { useSession } from "next-auth/react";
+import { useSession } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { Loader2, ShieldCheck, Trash2 } from "lucide-react";
 import {

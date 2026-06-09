@@ -24,8 +24,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-todouser}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-tododb}
-      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
-      NEXTAUTH_URL: https://${APP_DOMAIN}
+      JWT_SECRET: ${JWT_SECRET}
+      APP_URL: https://${APP_DOMAIN}
       BREVO_API_KEY: ${BREVO_API_KEY}
       EMAIL_FROM: ${EMAIL_FROM}
       EMAIL_TO: ${EMAIL_TO}

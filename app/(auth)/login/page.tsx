@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -40,13 +39,17 @@ export default function LoginPage() {
   async function onSubmit(values: FormValues) {
     setLoading(true);
     try {
-      const res = await signIn("credentials", {
-        ...values,
-        redirect: false,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
       });
-      if (!res || res.error) {
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
         toast.error("Login failed", {
-          description: "Invalid credentials or too many attempts. Try again.",
+          description:
+            (body as { error?: string }).error ??
+            "Invalid credentials or too many attempts. Try again.",
         });
         return;
       }
