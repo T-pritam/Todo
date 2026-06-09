@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.local
+npm-debug.log
+README.md
+kanban-todo-claude-code-prompt.md
+Dockerfile
+docker-compose*.yml
+.dockerignore
+nginx
+scripts

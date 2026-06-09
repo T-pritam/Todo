@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String   @id @default(cuid())
+  email                String   @unique
+  password             String
+  totpSecret           String?
+  totpEnabled          Boolean  @default(false)
+  emailDailyReport     Boolean  @default(true)
+  emailTomorrowPreview Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  tasks                Task[]
+}
+
+model Task {
+  id          String           @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus       @default(BACKLOG)
+  priority    Int              @default(0) // lower = higher priority within column
+  color       String           @default("#6366f1") // label colour
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  userId      String
+  user        User             @relation(fields: [userId], references: [id])
+  occurrences TaskOccurrence[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+enum TaskStatus {
+  BACKLOG
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+model TaskOccurrence {
+  id          String    @id @default(cuid())
+  taskId      String
+  task        Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  date        DateTime  @db.Date // specific calendar date
+  time        String // "HH:mm" 24h format, e.g. "09:30"
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([taskId, date, time])
+  @@index([date])
+}
