@@ -4,9 +4,10 @@ import * as React from "react";
 import { toast } from "sonner";
 import { Sun } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/EmptyState";
+import { CountUp } from "@/components/visual/CountUp";
+import { celebrate } from "@/lib/confetti";
 import { STATUS_LABELS } from "@/types";
 import type { TodayOccurrenceDTO } from "@/types";
 
@@ -39,6 +40,13 @@ export default function TodayPage() {
 
   async function toggle(occ: TodayOccurrenceDTO) {
     const action = occ.isCompleted ? "uncomplete" : "complete";
+    if (action === "complete") {
+      celebrate();
+      // A bigger burst when this checkmark finishes the whole day.
+      if (data && data.completed + 1 === data.total) {
+        setTimeout(() => celebrate(0.6), 180);
+      }
+    }
     // optimistic
     setData((d) =>
       d
@@ -98,19 +106,26 @@ export default function TodayPage() {
         />
       ) : (
         <>
-          <div className="rounded-xl border bg-card p-4">
-            <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-medium">
-                {data.completed} of {data.total} tasks completed today
-              </span>
-              <span className="text-muted-foreground">{pct}%</span>
+          <div className="flex items-center gap-4 rounded-xl border bg-card/70 p-4 backdrop-blur">
+            <ProgressRing pct={pct} />
+            <div>
+              <p className="text-lg font-semibold">
+                {pct === 100 ? "All done — nice work! 🎉" : "Today's progress"}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                <CountUp value={data.completed} /> of {data.total} task
+                {data.total === 1 ? "" : "s"} completed
+              </p>
             </div>
-            <Progress value={pct} className="h-2" />
           </div>
 
           <div className="space-y-5">
-            {groups.map(([time, occs]) => (
-              <div key={time}>
+            {groups.map(([time, occs], gi) => (
+              <div
+                key={time}
+                className="animate-fade-up"
+                style={{ animationDelay: `${gi * 80}ms` }}
+              >
                 <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {time}
                 </div>
@@ -148,6 +163,40 @@ export default function TodayPage() {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+function ProgressRing({ pct }: { pct: number }) {
+  const r = 26;
+  const c = 2 * Math.PI * r;
+  const offset = c - (pct / 100) * c;
+  return (
+    <div className="relative h-16 w-16 shrink-0">
+      <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64" aria-hidden>
+        <circle
+          cx="32"
+          cy="32"
+          r={r}
+          fill="none"
+          strokeWidth="6"
+          className="stroke-muted"
+        />
+        <circle
+          cx="32"
+          cy="32"
+          r={r}
+          fill="none"
+          strokeWidth="6"
+          strokeLinecap="round"
+          className="stroke-emerald-500 transition-[stroke-dashoffset] duration-700 ease-out"
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-bold">
+        <CountUp value={pct} suffix="%" />
+      </span>
     </div>
   );
 }

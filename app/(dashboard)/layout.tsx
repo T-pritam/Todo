@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { TaskDrawer } from "@/components/tasks/TaskDrawer";
+import { AnimatedBackground } from "@/components/visual/AnimatedBackground";
 
 export default async function DashboardLayout({
   children,
@@ -21,6 +22,7 @@ export default async function DashboardLayout({
   return (
     <TasksProvider>
       <div className="min-h-screen">
+        <AnimatedBackground />
         <Sidebar email={user.email} />
 
         {/* Mobile top bar */}

@@ -84,4 +84,20 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  /* Subtle glass surface used by headers / floating panels */
+  .glass {
+    @apply border border-white/10 bg-background/70 backdrop-blur-md;
+  }
+}
+
+/* Respect users who prefer reduced motion: silence the decorative loops. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-blob,
+  .animate-float,
+  .animate-gradient,
+  .animate-shimmer,
+  .animate-fade-up,
+  .animate-scale-in {
+    animation: none !important;
+  }
 }

@@ -1,11 +1,14 @@
+import { AnimatedBackground } from "@/components/visual/AnimatedBackground";
+
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 p-4">
-      <div className="w-full max-w-md animate-fade-in">{children}</div>
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+      <AnimatedBackground />
+      <div className="w-full max-w-md animate-scale-in">{children}</div>
     </div>
   );
 }

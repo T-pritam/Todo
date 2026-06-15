@@ -9,7 +9,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
-      <div className="mb-4 text-primary/70">
+      <div className="mb-4 animate-float text-primary/70">
         {icon ?? <DefaultIllustration />}
       </div>
       <h3 className="text-lg font-semibold">{title}</h3>

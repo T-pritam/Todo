@@ -21,8 +21,17 @@ import { useTasks } from "@/components/providers/TasksProvider";
 import { STATUS_ORDER } from "@/types";
 import type { TaskDTO, TaskStatusValue } from "@/types";
 import { toast } from "sonner";
+import { celebrate } from "@/lib/confetti";
 
 type Grouped = Record<TaskStatusValue, TaskDTO[]>;
+
+// How far back the DONE column reaches on the "Current" view; everything older
+// lives in the Past archive so the column can't grow without bound.
+const DONE_WINDOW_DAYS = 7;
+
+function doneAtMs(t: TaskDTO): number {
+  return new Date(t.completedAt ?? t.updatedAt).getTime();
+}
 
 function group(tasks: TaskDTO[]): Grouped {
   const g: Grouped = { BACKLOG: [], TODO: [], IN_PROGRESS: [], DONE: [] };
@@ -31,7 +40,7 @@ function group(tasks: TaskDTO[]): Grouped {
   return g;
 }
 
-export function KanbanBoard() {
+export function KanbanBoard({ onViewPast }: { onViewPast?: () => void }) {
   const { tasks, openEdit, deleteTask, refresh, setTasksOptimistic, reorder } =
     useTasks();
 
@@ -119,10 +128,15 @@ export function KanbanBoard() {
     const orderedIds = destList.map((t) => t.id);
 
     // Optimistically write back into the shared store with new status/priority.
+    // Mirror the server's completion stamping so a card dragged into DONE stays
+    // visible in the recent window (and one dragged out loses its stamp).
+    const nowISO = new Date().toISOString();
     const next: TaskDTO[] = [];
     for (const s of STATUS_ORDER) {
       finalItems[s].forEach((t, idx) => {
-        next.push({ ...t, status: s, priority: idx * 1000 });
+        const completedAt =
+          s === "DONE" ? t.completedAt ?? nowISO : null;
+        next.push({ ...t, status: s, priority: idx * 1000, completedAt });
       });
     }
     setTasksOptimistic(next);
@@ -136,6 +150,7 @@ export function KanbanBoard() {
         method: "PATCH",
       });
       if (!res.ok) throw new Error();
+      celebrate();
       toast.success("Marked complete");
       await refresh();
     } catch {
@@ -152,16 +167,30 @@ export function KanbanBoard() {
       onDragEnd={onDragEnd}
     >
       <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 no-scrollbar md:grid md:grid-cols-4 md:overflow-visible">
-        {STATUS_ORDER.map((status) => (
-          <KanbanColumn
-            key={status}
-            status={status}
-            tasks={items[status]}
-            onQuickComplete={onQuickComplete}
-            onEdit={openEdit}
-            onDelete={(t) => deleteTask(t.id)}
-          />
-        ))}
+        {STATUS_ORDER.map((status, i) => {
+          // Trim DONE to the recent window; older finished tasks live in Past.
+          let columnTasks = items[status];
+          let hiddenCount = 0;
+          if (status === "DONE") {
+            const cutoff = Date.now() - DONE_WINDOW_DAYS * 86_400_000;
+            const recent = columnTasks.filter((t) => doneAtMs(t) >= cutoff);
+            hiddenCount = columnTasks.length - recent.length;
+            columnTasks = recent;
+          }
+          return (
+            <KanbanColumn
+              key={status}
+              status={status}
+              index={i}
+              tasks={columnTasks}
+              hiddenCount={hiddenCount}
+              onViewMore={onViewPast}
+              onQuickComplete={onQuickComplete}
+              onEdit={openEdit}
+              onDelete={(t) => deleteTask(t.id)}
+            />
+          );
+        })}
       </div>
 
       <DragOverlay>

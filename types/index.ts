@@ -19,6 +19,7 @@ export interface TaskDTO {
   color: string;
   createdAt: string;
   updatedAt: string;
+  completedAt: string | null;
   occurrences: OccurrenceDTO[];
 }
 

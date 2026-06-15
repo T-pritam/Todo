@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
@@ -49,11 +50,20 @@ function NavLink({
     <Link
       href={item.href}
       className={cn(
-        "flex min-h-[44px] flex-col items-center justify-center gap-0.5 py-2 text-[11px]",
+        "relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 py-2 text-[11px] transition-colors",
         active ? "text-primary" : "text-muted-foreground"
       )}
     >
-      <Icon className="h-5 w-5" />
+      <span className="relative">
+        {active && (
+          <motion.span
+            layoutId="bottomnav-active"
+            className="absolute -inset-x-3 -inset-y-1 rounded-full bg-primary/10"
+            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+          />
+        )}
+        <Icon className="relative h-5 w-5" />
+      </span>
       {item.label}
     </Link>
   );

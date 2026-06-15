@@ -7,6 +7,7 @@ import { ListChecks, Percent, Flame, AlertTriangle } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatsCard } from "@/components/analytics/StatsCard";
+import { MotionPage, MotionItem } from "@/components/visual/MotionPage";
 import { CompletionHeatmap } from "@/components/analytics/CompletionHeatmap";
 import {
   WeeklyBar,
@@ -35,16 +36,16 @@ export default function AnalyticsPage() {
   if (!data) return null;
 
   return (
-    <div className="space-y-6">
-      <div>
+    <MotionPage className="space-y-6">
+      <MotionItem>
         <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
         <p className="text-sm text-muted-foreground">
           Your productivity at a glance
         </p>
-      </div>
+      </MotionItem>
 
       {/* stat cards */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <MotionItem className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatsCard
           label="Total Tasks"
           value={data.stats.totalTasks}
@@ -70,9 +71,9 @@ export default function AnalyticsPage() {
           accent="text-destructive"
           icon={<AlertTriangle className="h-5 w-5" />}
         />
-      </div>
+      </MotionItem>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <MotionItem className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card>
             <CardHeader>
@@ -155,8 +156,8 @@ export default function AnalyticsPage() {
             )}
           </CardContent>
         </Card>
-      </div>
-    </div>
+      </MotionItem>
+    </MotionPage>
   );
 }
 

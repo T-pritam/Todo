@@ -15,7 +15,9 @@ services:
       retries: 20
       start_period: 10s
     ports:
-      - "5432:5432"
+      # Host 5432 is often taken by a local Postgres; expose the dev DB on 5433
+      # to avoid the clash. Change back to "5432:5432" if your host port is free.
+      - "5433:5432"
     networks:
       - app-net
 

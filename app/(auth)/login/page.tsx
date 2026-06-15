@@ -64,10 +64,10 @@ export default function LoginPage() {
   }
 
   return (
-    <Card className="shadow-lg">
+    <Card className="border-white/10 shadow-2xl shadow-primary/5 backdrop-blur-sm">
       <CardHeader className="space-y-2 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-          <ShieldCheck className="h-6 w-6" />
+        <div className="mx-auto flex h-14 w-14 animate-float items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-violet-500 text-primary-foreground shadow-lg shadow-primary/30">
+          <ShieldCheck className="h-7 w-7" />
         </div>
         <CardTitle className="text-2xl">Welcome back</CardTitle>
         <CardDescription>Sign in to Jarvis</CardDescription>

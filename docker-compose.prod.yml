@@ -17,7 +17,12 @@ services:
     # Do NOT expose port 5432 to host in production
 
   app:
-    image: ${DOCKER_HUB_USER}/jarvis:latest
+    # Build the image locally on the VPS (no registry/Docker Hub account needed).
+    # `docker compose -f docker-compose.prod.yml up -d --build` rebuilds this.
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: jarvis:latest
     restart: always
     depends_on:
       postgres:

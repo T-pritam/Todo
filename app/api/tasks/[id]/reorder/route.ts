@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth, parseBody, serverError } from "@/lib/api-helpers";
 import { reorderSchema } from "@/lib/validation";
+import { completionPatch } from "@/lib/task-status";
 
 /**
  * PATCH /api/tasks/[id]/reorder
@@ -30,11 +31,22 @@ export async function PATCH(
       return NextResponse.json({ error: "Invalid task ids" }, { status: 400 });
     }
 
+    // Only the dragged card can change columns, so stamp/clear its completion
+    // date based on its previous status.
+    const dragged = await prisma.task.findFirst({
+      where: { id: params.id, userId: authed.user.id },
+      select: { completedAt: true },
+    });
+    if (!dragged) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    const compPatch = completionPatch(status, dragged.completedAt);
+
     await prisma.$transaction([
       // The dragged card may have moved columns.
       prisma.task.update({
         where: { id: params.id },
-        data: { status },
+        data: { status, ...compPatch },
       }),
       // Rewrite priorities for the destination column.
       ...orderedIds.map((id, index) =>

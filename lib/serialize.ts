@@ -32,6 +32,7 @@ export function serializeTask(
     color: task.color,
     createdAt: task.createdAt.toISOString(),
     updatedAt: task.updatedAt.toISOString(),
+    completedAt: task.completedAt ? task.completedAt.toISOString() : null,
     occurrences,
   };
 }

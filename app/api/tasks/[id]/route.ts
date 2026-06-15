@@ -4,6 +4,7 @@ import { requireAuth, parseBody, serverError } from "@/lib/api-helpers";
 import { updateTaskSchema } from "@/lib/validation";
 import { regenerateOccurrences } from "@/lib/occurrences";
 import { serializeTask } from "@/lib/serialize";
+import { completionPatch } from "@/lib/task-status";
 
 async function ownedTask(userId: string, id: string) {
   return prisma.task.findFirst({ where: { id, userId } });
@@ -51,7 +52,12 @@ export async function PATCH(
         ...(input.description !== undefined
           ? { description: input.description ?? null }
           : {}),
-        ...(input.status !== undefined ? { status: input.status } : {}),
+        ...(input.status !== undefined
+          ? {
+              status: input.status,
+              ...completionPatch(input.status, existing.completedAt),
+            }
+          : {}),
         ...(input.color !== undefined ? { color: input.color } : {}),
       },
     });
